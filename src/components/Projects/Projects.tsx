@@ -15,6 +15,8 @@ interface Project {
   caseSlug?: CaseSlug;
   // Used when there's no case study: link to the documented repository
   repositoryUrl?: string;
+  // Public demo, shown as a second link
+  demoUrl?: string;
 }
 
 const projects: Project[] = [
@@ -31,19 +33,20 @@ const projects: Project[] = [
   {
     number: "CASE #002",
     title: "Stars Travel",
-    status: "Independent portfolio project · not deployed",
+    status: "Independent portfolio project · live demo",
     description:
-      "A fictional flight-booking application exploring Next.js full-stack development and AI chatbot integration.",
-    text: "Built with TypeScript, PostgreSQL, Prisma, and Redis. The project documents the existing implementation and its limitations, including external-service integration and the boundary between a portfolio simulation and a real booking service.",
+      "A Star Wars flight-booking application exploring Next.js full-stack development, with an in-character AI chatbot that suggests real flights.",
+    text: "Built with TypeScript, PostgreSQL, Prisma, and Redis. The chatbot runs on Llama 3.3 70B through Cloudflare Workers AI, behind a provider interface, and searches flights with a read-only tool. The public demo has a shared daily chat cap, a per-user message limit, and automatic cleanup of demo accounts.",
     tech: [
       "Next.js",
       "TypeScript",
       "PostgreSQL",
       "Prisma",
       "Redis",
-      "OpenAI API",
+      "Cloudflare Workers AI",
     ],
     repositoryUrl: "https://github.com/marusyaganza/stars-travel",
+    demoUrl: "https://stars-travel.vercel.app",
   },
 ];
 
@@ -91,8 +94,11 @@ const Projects = () => {
                     </li>
                   ))}
                 </ul>
-                {(project.caseSlug || project.repositoryUrl) && (
-                  <nav className="flex gap-5" aria-label="Project links">
+                {(project.caseSlug || project.repositoryUrl || project.demoUrl) && (
+                  <nav
+                    className="flex flex-wrap gap-x-5 gap-y-3"
+                    aria-label="Project links"
+                  >
                     {project.caseSlug ? (
                       <Link
                         className={styles.projectLink}
@@ -100,7 +106,7 @@ const Projects = () => {
                       >
                         Read case study
                       </Link>
-                    ) : (
+                    ) : project.repositoryUrl ? (
                       <a
                         className={styles.projectLink}
                         href={project.repositoryUrl}
@@ -109,6 +115,17 @@ const Projects = () => {
                         aria-label={`Explore project: ${project.title} on GitHub`}
                       >
                         Explore project
+                      </a>
+                    ) : null}
+                    {project.demoUrl && (
+                      <a
+                        className={styles.projectLink}
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Live demo: ${project.title} (opens in a new tab)`}
+                      >
+                        Live demo
                       </a>
                     )}
                   </nav>
