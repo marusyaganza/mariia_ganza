@@ -41,12 +41,16 @@ const Hero = () => {
               spaced-repetition language-learning app.
             </p>
             <section className={styles.buttons}>
-              <button
-                onClick={() => handleScrollToSection("projects")}
+              <a
+                href="#projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleScrollToSection("projects");
+                }}
                 className={styles.ctaButton}
               >
                 View case studies
-              </button>
+              </a>
               <a
                 href="/Mariia_Ganza_CV.pdf"
                 target="_blank"
