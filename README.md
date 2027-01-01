@@ -20,7 +20,7 @@ The site itself is a static Next.js app. The backend work it presents lives in o
 
 - In active development
 - Deployed on Vercel at [mariia-ganza.vercel.app](https://mariia-ganza.vercel.app) (`SITE_URL` in `src/utils/site.ts`)
-- One published case study, the [Language Learning Platform](#case-studies). Stars Travel has a project card that links to its repository
+- One published case study, the [Language Learning Platform](#case-studies). Stars Travel has a project card that links to its repository and live demo
 
 ## Features
 
