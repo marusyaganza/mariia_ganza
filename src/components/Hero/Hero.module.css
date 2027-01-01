@@ -208,6 +208,12 @@
 }
 
 @media (max-width: 768px) {
+  /* The text can be taller than the screen: keep it clear of the fixed nav */
+  .hero {
+    padding-top: 108px;
+    padding-bottom: 24px;
+  }
+
   .heroContent {
     flex-direction: column-reverse;
     text-align: center;

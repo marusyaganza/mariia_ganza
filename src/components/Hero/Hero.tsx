@@ -37,7 +37,8 @@ const Hero = () => {
               I build web applications and trace problems across the browser,
               API, and database. My current focus is Python backend development,
               building on eight years of professional React/TypeScript work
-              and independent full-stack projects.
+              and independent full-stack projects, including Language Power, a
+              spaced-repetition language-learning app.
             </p>
             <section className={styles.buttons}>
               <button
