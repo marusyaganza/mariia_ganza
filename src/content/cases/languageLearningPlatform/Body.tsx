@@ -8,6 +8,7 @@ import ZoomableImage from "@/components/CaseStudy/ZoomableImage";
 import SnapshotTable from "@/components/CaseStudy/SnapshotTable";
 import styles from "@/components/CaseStudy/CaseStudy.module.css";
 import {
+  aiExampleScreen,
   captureStory,
   copyReasons,
   dataModelTree,
@@ -132,9 +133,8 @@ const LanguageLearningBody = () => {
         title="How These Boundaries Are Verified"
       >
         <p>
-          Each rule above is checked by an automated API test in the v3 backend.
-          The tests call the app over HTTP against real PostgreSQL and Redis,
-          and{" "}
+          Each rule above is checked by an automated test: API tests against
+          real PostgreSQL and Redis,{" "}
           <a
             href={apiCiUrl}
             className={styles.inlineLink}
@@ -143,7 +143,7 @@ const LanguageLearningBody = () => {
           >
             run in CI on every push
           </a>
-          .
+          , and accessibility checks in the client&apos;s Cypress suite.
         </p>
         <ul className={`${styles.arrowList} ${styles.arrowListBlue}`}>
           {verificationItems.map((item) => (
@@ -173,15 +173,16 @@ const LanguageLearningBody = () => {
       <CaseBlock id="architecture" label="Evidence" title="System at a Glance">
         <ArchitectureDiagram
           image={architectureDiagram}
-          alt="System architecture: the React client talks to the FastAPI backend over HTTPS/JSON with a session cookie. The backend uses PostgreSQL for users, words and learning progress, Redis for auth and game sessions, and the Merriam-Webster Dictionary API (made-up entries in tests and local development)."
-          caption=" — reflects the v3 Python/FastAPI backend as of 2026."
+          alt="System architecture: a React client calls the FastAPI app over HTTPS with a session cookie. The app keeps auth and game sessions in Redis, and users, words, learning progress and the Korean dictionary in PostgreSQL. It looks words up in the Merriam-Webster API and writes example sentences with Cloudflare Workers AI. On the private deployment only, it also uses Google Cloud Text-to-Speech, Pixabay and Cloud Storage."
+          caption=" — reflects the v3 Python/FastAPI backend as of January 2027."
         />
         <p className="mt-6">
           The React client talks to FastAPI over HTTPS with a session cookie.
-          FastAPI keeps users, words, and learning progress in PostgreSQL, auth
-          and game sessions in Redis, and looks words up in the Merriam-Webster
-          API. The backend is the source of truth for domain state and
-          cross-client configuration.
+          FastAPI keeps users, words, learning progress and the Korean
+          dictionary in PostgreSQL, auth and game sessions in Redis, looks up
+          English and Spanish words in the Merriam-Webster API, and writes
+          example sentences with Cloudflare Workers AI. The backend is the
+          source of truth for domain state and cross-client configuration.
         </p>
         <p>
           The client and server have separate build and deployment pipelines and
@@ -216,6 +217,14 @@ const LanguageLearningBody = () => {
           tied to that moment, from editing it to practicing it.
         </p>
         <ScreenStory steps={captureStory} />
+        <p className={styles.kicker}>An AI example, checked before saving</p>
+        <p>
+          The learner can ask for an example of one definition (beta). It lands
+          in the form like any other example, to edit or remove before saving.
+        </p>
+        <div className="max-w-[560px]">
+          <ScreenShot {...aiExampleScreen} />
+        </div>
         <p className={styles.kicker}>Behind the games</p>
         <p>
           Settings change how the next review is scheduled: a change applies to

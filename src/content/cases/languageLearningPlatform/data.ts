@@ -1,5 +1,6 @@
 // Content shown in the case's sections (see Body.tsx)
 import { meta } from "./meta";
+import aiExampleImage from "./screens/ai-example.png";
 import editExampleScreen from "./screens/edit-example.png";
 import gameFeedbackScreen from "./screens/game-feedback.png";
 import searchScreen from "./screens/search.png";
@@ -19,7 +20,12 @@ export const snapshotRows = [
   {
     label: "Current stack",
     value:
-      "FastAPI, SQLAlchemy 2.0 (async), Alembic, PostgreSQL, Redis · React 19, TypeScript, TanStack Query",
+      "FastAPI, SQLAlchemy 2.0 (async), Alembic, PostgreSQL, Redis · React 19, TypeScript, TanStack Query · Cloudflare Workers AI (example sentences)",
+  },
+  {
+    label: "Languages",
+    value:
+      "English and Spanish from the Merriam-Webster API · Korean (beta) from the Korean Learners’ Dictionary, imported into PostgreSQL",
   },
   {
     label: "Previous stacks",
@@ -29,7 +35,7 @@ export const snapshotRows = [
   {
     label: "Demo policy",
     value:
-      "Public demo runs the same code against the live Merriam-Webster API, with a small search allowance per account. Demo accounts and their application records are deleted after 24 hours. The personal deployment stays private, with signup closed.",
+      "Public demo runs the same code against the live Merriam-Webster API, in English, Spanish and Korean (beta), with a small allowance per account: 10 dictionary searches and 10 AI example sentences per language. Demo accounts and their application records are deleted after 24 hours. The personal deployment stays private, with signup closed.",
   },
 ] as const;
 
@@ -46,7 +52,7 @@ export const productPrinciples = [
     product:
       "Words come from real encounters and keep the learner’s own examples, translations, and image.",
     technical:
-      "Each learner keeps a personal copy of a dictionary entry, with editable definitions, examples, and images, alongside fully custom words.",
+      "Each learner keeps a personal copy of a dictionary entry, with editable definitions, examples, and images, alongside fully custom words. An AI example sentence (beta) for one definition lands in the form to check and edit, and is stored only when the learner saves the word.",
   },
   {
     title: "Deliberate recall practice",
@@ -60,7 +66,7 @@ export const productPrinciples = [
     product:
       "The interface supports concentration rather than competing for attention.",
     technical:
-      "Predictable game layouts, restrained visual effects, and accessibility-minded presentation.",
+      "Predictable game layouts and restrained visual effects. WCAG 2.2 AA is the target: axe checks every main screen in both themes in CI, and ESLint checks JSX for accessibility.",
   },
 ] as const;
 
@@ -123,10 +129,17 @@ export const evolution = [
     status: "Current",
     stage: "current",
     summary:
-      "Separate repositories joined by REST contracts: server-side sessions and configurable spaced repetition. The same build runs as a private deployment and a public demo, on Cloud Run and Netlify. Six games so far: all four from v1 and two from v2, with the remaining two from v2 being reworked.",
+      "Separate repositories joined by REST contracts: server-side sessions and configurable spaced repetition. The same build runs as a private deployment and a public demo, on Cloud Run and Netlify. Six games so far: all four from v1 and two from v2, with the remaining two from v2 being reworked. Korean (beta) and AI example sentences (beta) joined English and Spanish on the public demo in December 2026.",
     experiment:
-      "Python backend development, sessions, REST contracts, replaceable adapters",
-    stack: ["FastAPI", "PostgreSQL", "SQLAlchemy", "Redis", "React"],
+      "Python backend development, sessions, REST contracts, replaceable adapters, a second script, AI features on a public demo",
+    stack: [
+      "FastAPI",
+      "PostgreSQL",
+      "SQLAlchemy",
+      "Redis",
+      "React",
+      "Cloudflare Workers AI",
+    ],
   },
 ] as const;
 
@@ -197,6 +210,48 @@ export const decisions = [
       },
     ],
   },
+  {
+    number: "DECISION 03",
+    title: "Adding a language with a different script",
+    rows: [
+      {
+        key: "Context",
+        value:
+          "Korean isn’t in Merriam-Webster, and its words are written in syllable blocks, each made of two to four letters.",
+      },
+      {
+        key: "Choice",
+        value:
+          "The Korean Learners’ Dictionary is imported into PostgreSQL (54,870 entries) and searched there, behind the same provider interface as Merriam-Webster. Spelling suggestions use trigram similarity, but on syllables a one-letter typo in a two-syllable word scored 0.2, under the 0.3 cutoff. The index now compares the decomposed letters (Unicode NFD), where the same typo scores 0.43. The client also stops Enter from submitting while a syllable is still being composed.",
+      },
+      {
+        key: "Result",
+        value:
+          "Korean search, saving and games work like the other languages, and it’s on the demo in beta. The typo behaviour has its own test.",
+      },
+    ],
+  },
+  {
+    number: "DECISION 04",
+    title: "AI example sentences on a public demo",
+    rows: [
+      {
+        key: "Context",
+        value:
+          "Learners want an example for the exact sense they’re studying, but a public demo can’t let an AI feature run up a bill or publish a wrong sentence unchecked.",
+      },
+      {
+        key: "Choice",
+        value:
+          "Gemma 4 26B on Cloudflare Workers AI, chosen by testing five models on 21 entries in three languages. Up to three earlier examples go into the prompt, so each click gives a different sentence. Each account gets 10 a language and everyone shares a daily cap, counted before the AI is called; the app refuses to start in public without those limits set. The sentence lands in the form to edit, never saved directly.",
+      },
+      {
+        key: "Result",
+        value:
+          "It runs on the free allowance. The automated PR review caught one real bug before the merge: a button that could spend a demo example and drop the result.",
+      },
+    ],
+  },
 ] as const;
 
 export const captureStory = [
@@ -220,6 +275,11 @@ export const captureStory = [
   },
 ] as const;
 
+export const aiExampleScreen = {
+  image: aiExampleImage,
+  alt: "Word form for “guardián” on the demo: an AI-written Spanish example and its English translation, ready to edit before saving, and a note that 4 of 10 Spanish AI examples are left.",
+} as const;
+
 export const productScreen = {
   image: searchScreen,
   alt: "Dictionary search for “lever” in the current client: noun and verb entries with pronunciation, audio, definitions, an example, an illustration, word forms, and a save button.",
@@ -227,10 +287,17 @@ export const productScreen = {
 
 // Pinned to a commit so the line ranges keep pointing at the described tests
 const API_REPO = "https://github.com/marusyaganza/language-power-api";
-const API_COMMIT = "25a4443e58417fcdc74f8c337839504ea6e70500";
+const API_COMMIT = "e9847fd471c07949b060b00d8580b1363d50eb94";
 const apiTest = (file: string, name: string, lines: string) => ({
   name,
   href: `${API_REPO}/blob/${API_COMMIT}/tests/api/${file}#${lines}`,
+});
+
+const CLIENT_REPO = "https://github.com/marusyaganza/language-power-client";
+const CLIENT_COMMIT = "1a2a5e2307c2454a537a7e5c82af47544b30b4b0";
+const a11yTest = (name: string, lines: string) => ({
+  name,
+  href: `${CLIENT_REPO}/blob/${CLIENT_COMMIT}/cypress/e2e/a11y.cy.ts#${lines}`,
 });
 
 export const apiCiUrl = `${API_REPO}/actions/workflows/ci.yml`;
@@ -244,12 +311,12 @@ export const verificationItems = [
       apiTest(
         "test_words.py",
         "test_other_users_words_are_invisible",
-        "L130-L141",
+        "L161-L172",
       ),
       apiTest(
         "test_games.py",
         "test_other_user_cannot_use_a_session",
-        "L174-L181",
+        "L204-L211",
       ),
     ],
   },
@@ -261,7 +328,7 @@ export const verificationItems = [
       apiTest(
         "test_games.py",
         "test_answer_is_graded_and_progress_saved",
-        "L114-L128",
+        "L117-L131",
       ),
     ],
   },
@@ -280,6 +347,50 @@ export const verificationItems = [
         "test_orm_delete_removes_everything_the_user_owns",
         "L65-L71",
       ),
+    ],
+  },
+  {
+    claim: "The demo’s AI limits hold",
+    evidence:
+      "Each account’s allowance counts down and then refuses, the daily cap is shared by every account, and too many requests in a minute get 429, per account.",
+    tests: [
+      apiTest(
+        "test_examples.py",
+        "test_the_account_limit_counts_down_then_refuses",
+        "L148-L161",
+      ),
+      apiTest(
+        "test_examples.py",
+        "test_todays_examples_are_shared_by_everyone",
+        "L164-L177",
+      ),
+      apiTest(
+        "test_examples.py",
+        "test_too_many_in_a_minute_is_429_per_account",
+        "L180-L193",
+      ),
+    ],
+  },
+  {
+    claim: "A one-letter typo in a short Korean word still finds suggestions",
+    evidence:
+      "Searching for 가개, one vowel away from 가게 (“shop”), suggests 가게.",
+    tests: [
+      apiTest(
+        "test_krdict_search.py",
+        "test_suggestions_count_letters_so_a_one_letter_typo_in_a_short_word_is_close",
+        "L73-L79",
+      ),
+    ],
+  },
+  {
+    claim:
+      "axe finds no serious or critical accessibility violations on the main screens",
+    evidence:
+      "axe runs on every main screen in the light and dark themes, in Cypress on every pull request.",
+    tests: [
+      a11yTest("vocabulary, both pages, and the word form", "L94-L131"),
+      a11yTest("games list and schedule settings", "L216-L226"),
     ],
   },
 ] as const;
